@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computer Guru Accessories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Hind+Siliguri:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: dense, scannable parts-counter catalog; sticky header, chip filters, grid of cards, slide-in cart. */
+:root{
+  --bg:#f3f4f1;
+  --surface:#ffffff;
+  --ink:#14211f;
+  --muted:#5b6a67;
+  --line:#dde2de;
+  --accent:#0b6b5f;
+  --accent-ink:#ffffff;
+  --sale:#c2410c;
+  --warn-bg:#fff4e0;
+  --font-display:"Bricolage Grotesque","Hind Siliguri",system-ui,sans-serif;
+  --font-body:"IBM Plex Sans","Hind Siliguri",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1716;--surface:#18221f;--ink:#e9f0ee;--muted:#9bb0ab;--line:#2b3935;
+    --accent:#3cc2ae;--accent-ink:#06201c;--sale:#ff8a50;--warn-bg:#2b2416;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1716;--surface:#18221f;--ink:#e9f0ee;--muted:#9bb0ab;--line:#2b3935;
+  --accent:#3cc2ae;--accent-ink:#06201c;--sale:#ff8a50;--warn-bg:#2b2416;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+
+/* Header */
+header.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.top .row{display:flex;align-items:center;gap:12px;padding:10px 0;flex-wrap:wrap}
+.brand{font-family:var(--font-display);font-weight:800;font-size:1.35rem;letter-spacing:-.02em;margin-right:auto;white-space:nowrap}
+.brand span{color:var(--accent)}
+.search{flex:1 1 260px;order:3;min-width:0}
+.search input{width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.cart-btn{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:600}
+.cart-btn .count{background:var(--accent-ink);color:var(--accent);border-radius:99px;min-width:22px;height:22px;display:grid;place-items:center;font-size:.8rem;padding:0 6px}
+@media(min-width:760px){.search{order:2;max-width:420px}.cart-btn{order:3}}
+
+/* Trust strip */
+.strip{background:var(--accent);color:var(--accent-ink);font-size:.9rem}
+.strip ul{list-style:none;margin:0;padding:8px 0;display:flex;gap:6px 22px;flex-wrap:wrap}
+
+/* Filters */
+.filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:16px 0 8px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;flex:1 1 100%;scrollbar-width:thin}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);padding:7px 14px;border-radius:99px;font-size:.92rem}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sel{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.result-count{color:var(--muted);font-size:.9rem;margin-left:auto}
+
+/* Grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;padding:8px 0 40px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.thumb{aspect-ratio:4/3;display:grid;place-items:center;border:0;width:100%;padding:0;background:var(--bg)}
+.thumb svg{width:44%;height:auto;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.card .body{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{margin:0;font-size:1rem;font-weight:500;line-height:1.3;overflow-wrap:anywhere}
+.meta{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:.74rem;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--muted)}
+.tag.new{color:var(--accent);border-color:var(--accent)}
+.tag.out{color:var(--sale);border-color:var(--sale)}
+.price{display:flex;align-items:baseline;gap:8px;margin-top:auto}
+.price b{font-family:var(--font-display);font-size:1.25rem}
+.price s{color:var(--muted);font-size:.88rem}
+.add{border:1px solid var(--accent);background:transparent;color:var(--accent);padding:9px;border-radius:8px;font-weight:600}
+.add:hover:not(:disabled){background:var(--accent);color:var(--accent-ink)}
+.add:disabled{border-color:var(--line);color:var(--muted);cursor:not-allowed}
+.empty{padding:48px 0;text-align:center;color:var(--muted)}
+
+/* Drawer + modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30;display:none}
+.overlay.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--surface);z-index:31;transform:translateX(100%);transition:transform .22s ease;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+@media(prefers-reduced-motion:reduce){.drawer{transition:none}html{scroll-behavior:auto}}
+.drawer header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+.drawer h2{margin:0;font-family:var(--font-display);font-size:1.25rem}
+.x{border:0;background:transparent;font-size:1.6rem;line-height:1;padding:4px 8px;border-radius:8px}
+.drawer .scroll{flex:1;overflow-y:auto;padding:12px 16px}
+.drawer footer{border-top:1px solid var(--line);padding:12px 16px;display:grid;gap:8px}
+.line{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.line .name{overflow-wrap:anywhere}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px}
+.qty button{border:0;background:transparent;width:32px;height:32px;font-size:1.1rem}
+.qty span{min-width:28px;text-align:center}
+.link{border:0;background:none;color:var(--muted);text-decoration:underline;padding:4px;font-size:.85rem}
+.totals{display:grid;gap:4px}
+.totals div{display:flex;justify-content:space-between}
+.totals .grand{font-weight:600;font-size:1.1rem;border-top:1px solid var(--line);padding-top:6px;margin-top:2px}
+.btn{display:block;text-align:center;text-decoration:none;border:0;border-radius:10px;padding:12px 14px;font-weight:600;background:var(--accent);color:var(--accent-ink)}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.form{display:grid;gap:12px}
+.field label{display:block;font-size:.88rem;font-weight:500;margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.field .err{color:var(--sale);font-size:.82rem;min-height:1em}
+.note{background:var(--warn-bg);border-radius:8px;padding:10px 12px;font-size:.9rem}
+pre.order{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:var(--font-body);font-size:.9rem;margin:0}
+.modal{position:fixed;z-index:31;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 32px));max-height:calc(100% - 32px);overflow-y:auto;background:var(--surface);border-radius:14px;display:none}
+.modal.open{display:block}
+.modal .pic{aspect-ratio:16/9;display:grid;place-items:center;background:var(--bg)}
+.modal .pic svg{width:22%;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.modal .info{padding:16px;display:grid;gap:10px}
+.modal h2{margin:0;font-family:var(--font-display)}
+.modal .x{position:absolute;top:8px;right:8px;background:var(--surface)}
+footer.site{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap row">
+    <div class="brand" id="brand"></div>
+    <div class="search"><input id="q" type="search" placeholder="Search mouse, RAM, SSD, cable…" aria-label="Search products"></div>
+    <button class="cart-btn" id="openCart" aria-label="Open cart"><span>Cart</span><span class="count" id="cartCount">0</span></button>
+  </div>
+</header>
+<div class="strip"><div class="wrap"><ul id="policies"></ul></div></div>
+
+<main class="wrap">
+  <div class="filters">
+    <div class="chips" id="chips" role="group" aria-label="Categories"></div>
+    <select class="sel" id="cond" aria-label="Condition">
+      <option value="all">New &amp; used</option>
+      <option value="New">New only</option>
+      <option value="Used">Used only</option>
+    </select>
+    <select class="sel" id="sort" aria-label="Sort">
+      <option value="default">Featured</option>
+      <option value="low">Price: low to high</option>
+      <option value="high">Price: high to low</option>
+    </select>
+    <span class="result-count" id="resultCount" aria-live="polite"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer class="site"><div class="wrap" id="siteFoot"></div></footer>
+
+<div class="overlay" id="overlay"></div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"></div>
+
+<aside class="drawer" id="drawer" aria-label="Shopping cart" aria-hidden="true">
+  <header><h2 id="drawerTitle">Your cart</h2><button class="x" id="closeCart" aria-label="Close cart">&times;</button></header>
+  <div class="scroll" id="drawerBody"></div>
+  <footer id="drawerFoot"></footer>
+</aside>
+
+<script>
+/* =====================================================================
+   1. STORE SETTINGS  -  edit this block first
+   ===================================================================== */
+const STORE = {
+  name: "Computer Guru",          // shown in the header and in order messages
+  nameAccent: "Accessories",
+  whatsapp: "8801628980917",      // country code + number, no "+" or spaces. CHANGE to your sales number.
+  bkash: "01XXXXXXXXX",           // shown to customers who pay by bKash. CHANGE.
+  nagad: "01XXXXXXXXX",           // shown to customers who pay by Nagad. CHANGE.
+  deliveryDhaka: 70,              // delivery charge inside Dhaka (BDT)
+  deliveryOutside: 130,           // delivery charge outside Dhaka (BDT)
+  freeDeliveryOver: 5000,         // free delivery above this subtotal; set 0 to turn off
+  address: "Dhaka, Bangladesh",   // shown in the footer
+  policies: [                     // the strip under the header. Only keep what you really offer.
+    "Cash on delivery in Dhaka",
+    "bKash and Nagad accepted",
+    "Test on delivery, 3-day return on faulty items",
+    "Courier delivery all over Bangladesh"
+  ]
+};
+
+/* =====================================================================
+   2. PRODUCTS  -  one object per item. SAMPLE DATA: replace with your real stock.
+   id: unique   cat: category   cond: "New" or "Used"   price/old: BDT   stock: quantity left
+   image: optional, e.g. "images/mouse1.jpg" (only if you host the image files beside this page);
+          without it, a category icon is shown.
+   ===================================================================== */
+const PRODUCTS = [
+  {id:1, name:"A4Tech USB Wired Optical Mouse", cat:"Mouse", cond:"New", price:350, old:420, stock:24, desc:"1000 DPI optical sensor, 1.5 m cable, plug and play on Windows, Linux and macOS."},
+  {id:2, name:"2.4G Wireless Mouse with USB Receiver", cat:"Mouse", cond:"New", price:650, old:800, stock:12, desc:"1600 DPI, uses 1 AA battery (not included), range about 10 m."},
+  {id:3, name:"Gaming Mouse RGB 6-Button", cat:"Mouse", cond:"Used", price:480, stock:5, desc:"Tested and working. Minor wear on the shell. Adjustable DPI up to 3200."},
+  {id:4, name:"USB Wired Keyboard, Bangla + English", cat:"Keyboard", cond:"New", price:550, old:650, stock:18, desc:"Full-size keyboard with Bangla key legends, 1.4 m cable."},
+  {id:5, name:"Mechanical Keyboard, Blue Switch", cat:"Keyboard", cond:"Used", price:2200, old:3000, stock:3, desc:"Tested, all keys working. Backlit, detachable USB-C cable."},
+  {id:6, name:"HDMI Cable 1.5 m", cat:"Cables", cond:"New", price:250, stock:40, desc:"Gold-plated connectors, supports 1080p and 4K at 30 Hz."},
+  {id:7, name:"USB-C to USB-A Charging Cable 1 m", cat:"Cables", cond:"New", price:180, stock:60, desc:"Braided cable, charging and data transfer."},
+  {id:8, name:"VGA to HDMI Adapter", cat:"Cables", cond:"New", price:450, old:550, stock:9, desc:"Connect an older VGA output to an HDMI display. Needs USB power."},
+  {id:9, name:"16GB USB 3.0 Pen Drive", cat:"Storage", cond:"New", price:650, stock:30, desc:"Metal body, read speed up to 100 MB/s."},
+  {id:10, name:"128GB 2.5\" SATA SSD", cat:"Storage", cond:"New", price:2400, old:2900, stock:7, desc:"Upgrade an old laptop or desktop. Sealed pack."},
+  {id:11, name:"500GB 2.5\" Laptop HDD", cat:"Storage", cond:"Used", price:1500, stock:4, desc:"Health-checked, no bad sectors at time of testing."},
+  {id:12, name:"8GB DDR4 3200MHz Desktop RAM", cat:"RAM", cond:"New", price:2600, stock:10, desc:"Single stick, 1.2 V, works with most modern desktop boards."},
+  {id:13, name:"4GB DDR3 1600MHz Laptop RAM", cat:"RAM", cond:"Used", price:700, stock:0, desc:"SO-DIMM, tested. Currently out of stock."},
+  {id:14, name:"450W ATX Power Supply", cat:"Power", cond:"New", price:1800, old:2100, stock:6, desc:"24-pin main connector, SATA and 6-pin PCIe power, 12 cm fan."},
+  {id:15, name:"Stereo Headphone with Microphone", cat:"Audio", cond:"New", price:750, old:900, stock:15, desc:"Dual 3.5 mm jacks, padded ear cups, inline volume control."},
+  {id:16, name:"Full HD 1080p Webcam with Mic", cat:"Webcam", cond:"New", price:1400, stock:8, desc:"USB plug and play, built-in microphone, fixed focus."}
+];
+
+const ICONS = {
+  Mouse:'<rect x="16" y="8" width="16" height="30" rx="8"/><path d="M24 8v12"/>',
+  Keyboard:'<rect x="6" y="14" width="36" height="20" rx="3"/><path d="M12 21h2M18 21h2M24 21h2M30 21h2M14 28h20"/>',
+  Cables:'<path d="M8 36c10 0 8-24 20-24h8"/><rect x="36" y="9" width="6" height="6"/>',
+  Storage:'<rect x="10" y="8" width="28" height="32" rx="3"/><circle cx="24" cy="24" r="6"/>',
+  RAM:'<rect x="6" y="16" width="36" height="14"/><path d="M12 30v5M18 30v5M24 30v5M30 30v5M36 30v5"/>',
+  Power:'<rect x="8" y="12" width="32" height="24" rx="3"/><circle cx="24" cy="24" r="7"/>',
+  Audio:'<path d="M10 28v-6a14 14 0 0 1 28 0v6"/><rect x="8" y="26" width="7" height="12" rx="2"/><rect x="33" y="26" width="7" height="12" rx="2"/>',
+  Webcam:'<circle cx="24" cy="20" r="11"/><circle cx="24" cy="20" r="4"/><path d="M16 40h16M24 31v9"/>'
+};
+
+/* =====================================================================
+   3. APP CODE
+   ===================================================================== */
+const $ = (s) => document.querySelector(s);
+const taka = (n) => "৳" + n.toLocaleString("en-US");
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const state = { cat:"All", cond:"all", sort:"default", q:"", cart:[], view:"cart", form:{name:"",phone:"",area:"dhaka",address:"",pay:"cod",note:""} };
+
+/* Cart is remembered in this browser only; the page works without it. */
+try { state.cart = JSON.parse(localStorage.getItem("cart") || "[]").filter(l => PRODUCTS.some(p => p.id === l.id)); } catch(e){}
+function saveCart(){ try { localStorage.setItem("cart", JSON.stringify(state.cart)); } catch(e){} }
+
+const byId = (id) => PRODUCTS.find(p => p.id === id);
+const subtotal = () => state.cart.reduce((s,l) => s + byId(l.id).price * l.qty, 0);
+const delivery = () => {
+  if (!state.cart.length) return 0;
+  if (STORE.freeDeliveryOver && subtotal() >= STORE.freeDeliveryOver) return 0;
+  return state.form.area === "dhaka" ? STORE.deliveryDhaka : STORE.deliveryOutside;
+};
+
+function picture(p, big){
+  if (p.image) return `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">`;
+  return `<svg viewBox="0 0 48 48" aria-hidden="true">${ICONS[p.cat] || ICONS.Power}</svg>`;
+}
+
+/* ---------- Catalog ---------- */
+function renderHeader(){
+  $("#brand").innerHTML = `${esc(STORE.name)} <span>${esc(STORE.nameAccent)}</span>`;
+  $("#policies").innerHTML = STORE.policies.map(t => `<li>${esc(t)}</li>`).join("");
+  $("#siteFoot").innerHTML = `${esc(STORE.name)} &middot; ${esc(STORE.address)} &middot; Orders are confirmed on WhatsApp: +${esc(STORE.whatsapp)}`;
+  document.title = `${STORE.name} ${STORE.nameAccent}`;
+}
+function renderChips(){
+  const cats = ["All", ...new Set(PRODUCTS.map(p => p.cat))];
+  $("#chips").innerHTML = cats.map(c => `<button class="chip" data-cat="${esc(c)}" aria-pressed="${state.cat===c}">${esc(c)}</button>`).join("");
+}
+function visible(){
+  const q = state.q.trim().toLowerCase();
+  let list = PRODUCTS.filter(p =>
+    (state.cat === "All" || p.cat === state.cat) &&
+    (state.cond === "all" || p.cond === state.cond) &&
+    (!q || (p.name + " " + p.cat + " " + p.desc).toLowerCase().includes(q)));
+  if (state.sort === "low") list.sort((a,b) => a.price - b.price);
+  if (state.sort === "high") list.sort((a,b) => b.price - a.price);
+  return list;
+}
+function renderGrid(){
+  const list = visible();
+  $("#resultCount").textContent = `${list.length} item${list.length===1?"":"s"}`;
+  if (!list.length){ $("#grid").innerHTML = `<div class="empty" style="grid-column:1/-1">No items match. Try a different word or category.</div>`; return; }
+  $("#grid").innerHTML = list.map(p => `
+    <article class="card">
+      <button class="thumb" data-view="${p.id}" aria-label="View details for ${esc(p.name)}">${picture(p)}</button>
+      <div class="body">
+        <div class="meta"><span class="tag ${p.cond==="New"?"new":""}">${p.cond}</span>${p.stock===0?'<span class="tag out">Out of stock</span>':p.stock<=5?`<span class="tag">Only ${p.stock} left</span>`:""}</div>
+        <h3>${esc(p.name)}</h3>
+        <div class="price"><b>${taka(p.price)}</b>${p.old?`<s>${taka(p.old)}</s>`:""}</div>
+        <button class="add" data-add="${p.id}" ${p.stock===0?"disabled":""}>${p.stock===0?"Out of stock":"Add to cart"}</button>
+      </div>
+    </article>`).join("");
+}
+
+/* ---------- Product detail ---------- */
+function openModal(id){
+  const p = byId(id);
+  $("#modal").innerHTML = `
+    <button class="x" data-close aria-label="Close">&times;</button>
+    <div class="pic">${picture(p,true)}</div>
+    <div class="info">
+      <div class="meta"><span class="tag ${p.cond==="New"?"new":""}">${p.cond}</span><span class="tag">${esc(p.cat)}</span></div>
+      <h2 id="mTitle">${esc(p.name)}</h2>
+      <p style="margin:0">${esc(p.desc)}</p>
+      <div class="price"><b>${taka(p.price)}</b>${p.old?`<s>${taka(p.old)}</s>`:""}</div>
+      <button class="btn" data-add="${p.id}" ${p.stock===0?"disabled":""}>${p.stock===0?"Out of stock":"Add to cart"}</button>
+    </div>`;
+  $("#modal").classList.add("open"); $("#overlay").classList.add("open");
+}
+function closeAll(){
+  $("#modal").classList.remove("open"); $("#overlay").classList.remove("open");
+  $("#drawer").classList.remove("open"); $("#drawer").setAttribute("aria-hidden","true");
+}
+
+/* ---------- Cart ---------- */
+function addToCart(id){
+  const p = byId(id); if (!p || p.stock === 0) return;
+  const line = state.cart.find(l => l.id === id);
+  if (line){ if (line.qty < p.stock) line.qty++; } else state.cart.push({id, qty:1});
+  saveCart(); renderCartCount(); openCart("cart");
+}
+function changeQty(id, d){
+  const line = state.cart.find(l => l.id === id); if (!line) return;
+  line.qty = Math.max(0, Math.min(byId(id).stock, line.qty + d));
+  if (!line.qty) state.cart = state.cart.filter(l => l.id !== id);
+  saveCart(); renderCartCount(); renderDrawer();
+}
+function renderCartCount(){ $("#cartCount").textContent = state.cart.reduce((s,l)=>s+l.qty,0); }
+
+function openCart(view){
+  state.view = view || "cart";
+  $("#modal").classList.remove("open");
+  $("#drawer").classList.add("open"); $("#drawer").setAttribute("aria-hidden","false");
+  $("#overlay").classList.add("open");
+  renderDrawer();
+}
+function totalsHtml(){
+  const d = delivery();
+  return `<div class="totals">
+    <div><span>Subtotal</span><span>${taka(subtotal())}</span></div>
+    <div><span>Delivery</span><span>${d?taka(d):"Free"}</span></div>
+    <div class="grand"><span>Total</span><span>${taka(subtotal()+d)}</span></div></div>`;
+}
+function renderDrawer(){
+  const body = $("#drawerBody"), foot = $("#drawerFoot"), title = $("#drawerTitle");
+  if (!state.cart.length && state.view !== "cart") state.view = "cart";
+
+  if (state.view === "cart"){
+    title.textContent = "Your cart";
+    if (!state.cart.length){
+      body.innerHTML = `<div class="empty">Your cart is empty.</div>`;
+      foot.innerHTML = `<button class="btn alt" data-close>Keep shopping</button>`; return;
+    }
+    body.innerHTML = state.cart.map(l => { const p = byId(l.id); return `
+      <div class="line">
+        <div class="name">${esc(p.name)}<br><small style="color:var(--muted)">${taka(p.price)} each</small></div>
+        <b>${taka(p.price*l.qty)}</b>
+        <div class="qty"><button data-dec="${p.id}" aria-label="Decrease quantity">&minus;</button><span>${l.qty}</span><button data-inc="${p.id}" aria-label="Increase quantity" ${l.qty>=p.stock?"disabled":""}>+</button></div>
+        <button class="link" data-remove="${p.id}" style="justify-self:end">Remove</button>
+      </div>`; }).join("");
+    foot.innerHTML = totalsHtml() + `<button class="btn" data-go="checkout">Checkout</button>`;
+    return;
+  }
+
+  if (state.view === "checkout"){
+    title.textContent = "Delivery details";
+    const f = state.form;
+    body.innerHTML = `<form class="form" id="checkoutForm" novalidate>
+      <div class="field"><label for="fName">Full name</label><input id="fName" autocomplete="name" value="${esc(f.name)}"><div class="err" id="eName"></div></div>
+      <div class="field"><label for="fPhone">Mobile number</label><input id="fPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01XXXXXXXXX" value="${esc(f.phone)}"><div class="err" id="ePhone"></div></div>
+      <div class="field"><label for="fArea">Delivery area</label>
+        <select id="fArea"><option value="dhaka" ${f.area==="dhaka"?"selected":""}>Inside Dhaka (${taka(STORE.deliveryDhaka)})</option><option value="outside" ${f.area==="outside"?"selected":""}>Outside Dhaka (${taka(STORE.deliveryOutside)})</option></select></div>
+      <div class="field"><label for="fAddr">Full address</label><textarea id="fAddr" rows="3" placeholder="House, road, area, district" autocomplete="street-address">${esc(f.address)}</textarea><div class="err" id="eAddr"></div></div>
+      <div class="field"><label for="fPay">Payment method</label>
+        <select id="fPay"><option value="cod" ${f.pay==="cod"?"selected":""}>Cash on delivery</option><option value="bkash" ${f.pay==="bkash"?"selected":""}>bKash</option><option value="nagad" ${f.pay==="nagad"?"selected":""}>Nagad</option></select></div>
+      <div class="field"><label for="fNote">Note (optional)</label><input id="fNote" value="${esc(f.note)}"></div>
+    </form>`;
+    foot.innerHTML = totalsHtml() + `<button class="btn" data-go="review">Review order</button><button class="btn alt" data-go="cart">Back to cart</button>`;
+    return;
+  }
+
+  if (state.view === "review"){
+    title.textContent = "Send your order";
+    const msg = orderText();
+    const payInfo = state.form.pay === "bkash" ? `Send ${taka(subtotal()+delivery())} to bKash (personal) ${STORE.bkash}, then share the transaction ID on WhatsApp.`
+                  : state.form.pay === "nagad" ? `Send ${taka(subtotal()+delivery())} to Nagad (personal) ${STORE.nagad}, then share the transaction ID on WhatsApp.`
+                  : "You pay in cash when the parcel arrives.";
+    body.innerHTML = `<div class="form">
+      <div class="note"><b>Your order is not placed yet.</b> Tap the green button to send it to us on WhatsApp. We confirm stock and delivery time there.</div>
+      <pre class="order" id="orderPre">${esc(msg)}</pre>
+      <div class="note">${esc(payInfo)}</div></div>`;
+    foot.innerHTML = `<a class="btn" id="waLink" target="_blank" rel="noopener" href="https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(msg)}">Send order on WhatsApp</a>
+      <button class="btn alt" data-copy>Copy order text</button>
+      <button class="btn alt" data-go="checkout">Edit details</button>`;
+  }
+}
+
+function readForm(){
+  const g = (id) => { const el = $(id); return el ? el.value : null; };
+  const f = state.form;
+  if (g("#fName") !== null){ f.name = g("#fName").trim(); f.phone = g("#fPhone").trim(); f.area = g("#fArea"); f.address = g("#fAddr").trim(); f.pay = g("#fPay"); f.note = g("#fNote").trim(); }
+}
+function validate(){
+  const f = state.form; let ok = true;
+  const set = (id, m) => { $(id).textContent = m; if (m) ok = false; };
+  set("#eName", f.name.length < 2 ? "Enter your full name." : "");
+  set("#ePhone", /^(?:\+?88)?01[3-9]\d{8}$/.test(f.phone.replace(/[\s-]/g,"")) ? "" : "Enter a valid mobile number, like 01712345678.");
+  set("#eAddr", f.address.length < 10 ? "Enter your full address so the courier can find you." : "");
+  return ok;
+}
+function orderText(){
+  const f = state.form, d = delivery();
+  const pay = {cod:"Cash on delivery", bkash:"bKash", nagad:"Nagad"}[f.pay];
+  const lines = state.cart.map((l,i) => { const p = byId(l.id); return `${i+1}. ${p.name} x ${l.qty} = ${taka(p.price*l.qty)}`; }).join("\n");
+  return `New order from ${STORE.name} website\n\nName: ${f.name}\nPhone: ${f.phone}\nArea: ${f.area==="dhaka"?"Inside Dhaka":"Outside Dhaka"}\nAddress: ${f.address}\nPayment: ${pay}${f.note?`\nNote: ${f.note}`:""}\n\nItems:\n${lines}\n\nSubtotal: ${taka(subtotal())}\nDelivery: ${d?taka(d):"Free"}\nTotal: ${taka(subtotal()+d)}`;
+}
+
+/* ---------- Events ---------- */
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("button, a"); if (!t) return;
+  if (t.dataset.cat){ state.cat = t.dataset.cat; renderChips(); renderGrid(); }
+  else if (t.dataset.add) addToCart(+t.dataset.add);
+  else if (t.dataset.view) openModal(+t.dataset.view);
+  else if (t.dataset.inc) changeQty(+t.dataset.inc, 1);
+  else if (t.dataset.dec) changeQty(+t.dataset.dec, -1);
+  else if (t.dataset.remove) changeQty(+t.dataset.remove, -999);
+  else if (t.id === "openCart") openCart("cart");
+  else if (t.id === "closeCart" || t.hasAttribute("data-close")) closeAll();
+  else if (t.dataset.go){
+    readForm();
+    if (t.dataset.go === "review"){ if (!validate()) return; }
+    state.view = t.dataset.go; renderDrawer();
+  }
+  else if (t.hasAttribute("data-copy")){
+    const msg = orderText();
+    const done = () => { t.textContent = "Copied"; setTimeout(() => t.textContent = "Copy order text", 1800); };
+    try { navigator.clipboard.writeText(msg).then(done, () => selectOrder()); } catch(err){ selectOrder(); }
+  }
+});
+function selectOrder(){ const r = document.createRange(); r.selectNodeContents($("#orderPre")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+$("#overlay").addEventListener("click", closeAll);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
+$("#q").addEventListener("input", (e) => { state.q = e.target.value; renderGrid(); });
+$("#cond").addEventListener("change", (e) => { state.cond = e.target.value; renderGrid(); });
+$("#sort").addEventListener("change", (e) => { state.sort = e.target.value; renderGrid(); });
+document.addEventListener("change", (e) => {
+  if (e.target.id === "fArea"){ readForm(); renderDrawer(); }
+});
+
+renderHeader(); renderChips(); renderGrid(); renderCartCount();
+</script>
+</body>
+</html>
